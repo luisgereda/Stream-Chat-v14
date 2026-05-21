@@ -1,0 +1,264 @@
+/* Stream default UI — v2 theming: layer the SDK bundle, plugins, then overrides */
+@layer stream, stream-plugins, stream-overrides;
+
+@import 'stream-chat-react/dist/css/index.css' layer(stream);
+@import 'stream-chat-react/dist/css/emoji-picker.css' layer(stream-plugins);
+
+:root {
+  --text: #374151;
+  --text-h: #111827;
+  --bg: #f9fafb;
+  --card: #ffffff;
+  --border: #e5e7eb;
+  --accent: #005fff;
+  --accent-hover: #0047cc;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  height: 100%;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+}
+
+/* Login */
+.login-screen {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+  text-align: left;
+}
+
+.login-title {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.login-subtitle {
+  margin: 0 0 24px;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.login-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-h);
+  margin-bottom: 8px;
+}
+
+.login-input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.login-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.login-submit {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.login-submit:hover {
+  background: var(--accent-hover);
+}
+
+/* Chat shell */
+.chat-root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+}
+
+.chat-logout {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  padding: 8px 14px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-h);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.chat-logout:hover {
+  background: var(--bg);
+}
+
+.chat-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+/*
+ * v14: <Chat> does not render a DOM row — ChannelList + Channel are siblings. Without a
+ * flex row parent they stack vertically. This matches the intent of .str-chat__chat-view__channels
+ * in the Stream SDK CSS (see theming / layout docs).
+ */
+.chat-stream-layout {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.chat-stream-layout > * + * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Messenger shell from Getting Started; scoped overrides per Theming v2 */
+@layer stream-overrides {
+  #root .str-chat__channel-list {
+    position: fixed;
+    z-index: 1;
+    height: 100%;
+    width: 0;
+    flex-shrink: 0;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
+    transition: width 0.3s ease-out;
+  }
+
+  #root .str-chat__channel-list--open {
+    width: 30%;
+    position: fixed;
+  }
+
+  #root .str-chat__channel {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #root .str-chat__main-panel {
+    min-width: 0;
+    flex: 1;
+  }
+
+  #root .str-chat__main-panel--thread-open {
+    display: none;
+  }
+
+  #root .str-chat__thread {
+    flex: 1;
+    height: 100%;
+    position: fixed;
+    z-index: 1;
+  }
+
+  #root .str-chat__channel-header .str-chat__header-sidebar-toggle {
+    width: 30px;
+    height: 38px;
+    padding: var(--xxs-p);
+    margin-right: var(--xs-m);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+  }
+
+  #root .str-chat__channel-header .str-chat__header-sidebar-toggle:hover svg path {
+    fill: var(--primary-color);
+  }
+
+  @media screen and (min-width: 768px) {
+    #root .str-chat__channel-list {
+      width: 30%;
+      position: initial;
+      z-index: 0;
+    }
+
+    #root .str-chat__thread {
+      position: initial;
+      z-index: 0;
+    }
+
+    #root .str-chat__channel-header .str-chat__header-sidebar-toggle {
+      display: none;
+    }
+  }
+
+  @media screen and (min-width: 1024px) {
+    #root .str-chat__main-panel {
+      min-width: 0;
+    }
+
+    #root .str-chat__main-panel--thread-open {
+      max-width: 55%;
+      display: flex;
+    }
+
+    #root .str-chat__thread {
+      max-width: 45%;
+    }
+
+    #root .str-chat__channel-header .str-chat__header-sidebar-toggle {
+      display: none;
+    }
+  }
+}
