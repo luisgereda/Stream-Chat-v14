@@ -5,34 +5,67 @@ import {
   Chat,
   MessageComposer,
   MessageList,
-  ReactionSelector,
   Thread,
   useCreateChatClient,
   Window,
   WithComponents,
+  type ReactionOptions,
+  defaultReactionOptions,
+  mapEmojiMartData,
 } from 'stream-chat-react'
 import { EmojiPicker } from 'stream-chat-react/emojis'
 import { useMemo } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useStableStreamConnectArgs } from '../hooks/useStableStreamConnectArgs'
 import { STREAM_API_KEY } from '../config/stream'
+import type {ChannelFilters} from "stream-chat";
+import data from '@emoji-mart/data/sets/14/native.json';
 
 type ChatLocationState = { userId?: string }
 
 const channelListOptions = { presence: true, state: true }
 const channelListSort = { last_message_at: -1 as const }
 
+const newReactionOptions: ReactionOptions = {
+  ...defaultReactionOptions,
+  extended: mapEmojiMartData(data),
+};
+
 /** Emoji composer picker + extended reaction list (MessageReactionsDetail “add reaction”). */
 const channelUiOverrides = {
   EmojiPicker,
-  ReactionSelectorExtendedList: ReactionSelector.ExtendedList,
+  reactionOptions: newReactionOptions,
+  // ReactionSelectorExtendedList: ReactionSelector.ExtendedList,
+
 }
 
 function ChatShell({ userId }: { userId: string }) {
-  const filters = useMemo(
-    () => ({ members: { $in: [userId] }, type: 'messaging' as const }),
+  const filters: ChannelFilters = useMemo(
+    () => ({
+      $or: [
+        {
+          members: { $in: [userId] },
+        },
+        { type: 'public' },
+        // public example channels
+        {
+          $and: [
+            {
+              cid: {
+                $in: ['random', 'general', 'music', 'jokes'].map(
+                  (channelId) => `messaging:${channelId}`,
+                ),
+              },
+            },
+            {
+              members: { $in: [userId] },
+            },
+          ],
+        },
+      ],
+    }),
     [userId],
-  )
+  );
   const { tokenOrProvider, userData } = useStableStreamConnectArgs(userId)
 
   const client = useCreateChatClient({
